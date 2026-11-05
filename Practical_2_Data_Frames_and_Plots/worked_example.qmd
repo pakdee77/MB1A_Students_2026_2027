@@ -7,6 +7,7 @@ library(gt)
 library(tidyverse)
 library(maps)
 ```
+NOTICE: I accidentally did everything in one file, sorry, will not be taking the time to change this but my bad
 ```{r}
 breeding_site <- read_csv("data/breeding_site_locations.csv")
 gt(breeding_site)
@@ -37,7 +38,7 @@ gt(bird_breeding_selected)
 bird_migration_selected <- migratory_connectivity |>
   select(Site, winterLongitude, winterLatitude, pslon, pslat, iblon, iblat, awestlon, awestlat) |>
   distinct() |>
-  rename(Winter_Longitude = winterLongitude, Winter_Latitude = winterLatitude, Stopover_Longitude = pslon, Stopver_Latitude = pslat, Iberian_Longitude = iblon, Iberian_Latitude = iblat, Westmost_Longitude = awestlon, Westmost_Latitude = awestlat)
+  rename(Winter_Longitude = winterLongitude, Winter_Latitude = winterLatitude, Stopover_Longitude = pslon, Stopover_Latitude = pslat, Iberian_Longitude = iblon, Iberian_Latitude = iblat, Westmost_Longitude = awestlon, Westmost_Latitude = awestlat)
 gt(head(bird_migration_selected))
 ```
 ```{r}
@@ -54,5 +55,47 @@ gt(bird_breeding_exc)
 bird_migration_exc <- bird_migration_selected|>
   filter(Site != "Spain")
 gt(head(bird_migration_exc))
+```
+```{r}
+bird_migration_grouped <- bird_migration_exc |>
+  group_by(Site)
+bird_migration_summary <- bird_migration_grouped |>
+  summarise(
+    Stopover_Longitude = median(Stopover_Longitude, na.rm = TRUE),
+    Stopover_Latitude = median(Stopover_Latitude, na.rm = TRUE),
+    Iberian_Longitude = median(Stopover_Longitude, na.rm = TRUE),
+    Iberian_Latitude = median(Stopover_Longitude, na.rm = TRUE),
+    Westmost_Longitude = median(Stopover_Longitude, na.rm = TRUE),
+    Westmost_Latitude = median(Stopover_Longitude, na.rm = TRUE),
+    Winter_Longitude = median(Stopover_Longitude, na.rm = TRUE),
+    Winter_Latitude = median(Stopover_Longitude, na.rm = TRUE)
+  )
+gt(bird_migration_summary)
+gt(bird_migration_summary)
+```
+```{r}
+combined_bird_data <- full_join(bird_breeding_exc, bird_migration_summary)
+gt(combined_bird_data)
+```
+```{r}
+combined_bird_piv <- combined_bird_data |>
+  pivot_longer(
+    cols =  ends_with(c("_Longitude", "_Latitude")),
+    names_sep = "_",
+    names_to = c("Location_Type", ".value")
+  )
+gt(combined_bird_piv)
+```
+```{r}
+spring_values <- c("Breeding", "Stopover", "Winter")
+autumn_values <- c("Breeding", "Iberian", "Westmost", "Winter")
+spring_data <- combined_bird_piv |>
+  filter(Location_Type %in% spring_values)
+autumn_data <- combined_bird_piv |>
+  filter(Location_Type %in% autumn_values)
+```
+```{r}
+write_csv(spring_data, "output/birds_spring.csv")
+write_csv(autumn_data, "output/birds_spring.csv")
 ```
 
