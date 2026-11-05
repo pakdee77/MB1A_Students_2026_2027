@@ -1,0 +1,58 @@
+---
+title: "worked_example"
+author: "Deepak Dsouza"
+---
+```{r}
+library(gt)
+library(tidyverse)
+library(maps)
+```
+```{r}
+breeding_site <- read_csv("data/breeding_site_locations.csv")
+gt(breeding_site)
+```
+```{r}
+migratory_connectivity <- read.csv("data/migratory_connectivity_dataset.csv")
+gt(head(migratory_connectivity))
+```
+```{r}
+glimpse(migratory_connectivity)
+```
+```{r}
+input_vec <- c(5,-10,4,-3)
+my_result <- input_vec |>
+  mean() |>
+  abs() |>
+  round()
+print(my_result)
+```
+```{r}
+bird_breeding_selected <- breeding_site |>
+  select(Site, Longitude, Latitude) |>
+  distinct()|>
+  rename(Breeding_Longitude = Longitude, Breeding_Latitude =  Latitude)
+gt(bird_breeding_selected)
+```
+```{r}
+bird_migration_selected <- migratory_connectivity |>
+  select(Site, winterLongitude, winterLatitude, pslon, pslat, iblon, iblat, awestlon, awestlat) |>
+  distinct() |>
+  rename(Winter_Longitude = winterLongitude, Winter_Latitude = winterLatitude, Stopover_Longitude = pslon, Stopver_Latitude = pslat, Iberian_Longitude = iblon, Iberian_Latitude = iblat, Westmost_Longitude = awestlon, Westmost_Latitude = awestlat)
+gt(head(bird_migration_selected))
+```
+```{r}
+y <- 12
+print(y == 7)
+print(y < 15)
+print(y > 20)
+print(y <= 12)
+```
+```{r}
+bird_breeding_exc <- bird_breeding_selected |>
+  filter(Site != "Spain")
+gt(bird_breeding_exc)
+bird_migration_exc <- bird_migration_selected|>
+  filter(Site != "Spain")
+gt(head(bird_migration_exc))
+```
+
