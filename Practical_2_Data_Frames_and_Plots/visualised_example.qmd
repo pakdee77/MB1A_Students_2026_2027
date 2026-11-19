@@ -1,0 +1,40 @@
+---
+title: "visualisation_exercise"
+author: "Deepak Dsouza"
+---
+```{r}
+library(tidyverse)
+library(gt)
+library(janitor)
+library(lubridate)
+```
+```{r}
+movebank_data <- read.csv("movebank_data.csv")
+locations <- read.csv("movebank_data.csv") |>
+  clean_names() |>
+  mutate(date = as_date(timestamp))
+```
+```{r}
+locations_selected <- locations |>
+  select(date, individual_local_identifier, location_long, location_lat) |>
+  rename(Longitude = location_long, Latitude = location_lat, Date = date, Individual = individual_local_identifier)
+locations_grouped <- locations_selected |>
+  group_by(Date, Individual)
+locations_summary <- locations_grouped |>
+  summarise(
+    Latitude = median(Latitude, na.rm = TRUE),
+    Longitude = median(Longitude, na.rm = TRUE)
+  )
+gt(locations_summary)
+```
+```{r}
+library(ggplot2)
+ggplot(locations_summary, aes(y = Latitude, x = Longitude, colour = Individual)) +
+  geom_point() +
+  annotation_borders(linewidth = 0.2) +
+  coord_quickmap() +
+  ggtitle("Something about lemurs") +
+  xlab("Longitude(°)") +
+  ylab("Latitude(°)")
+```
+
