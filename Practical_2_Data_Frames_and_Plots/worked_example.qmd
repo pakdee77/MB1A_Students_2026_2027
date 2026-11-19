@@ -63,12 +63,12 @@ bird_migration_summary <- bird_migration_grouped |>
   summarise(
     Stopover_Longitude = median(Stopover_Longitude, na.rm = TRUE),
     Stopover_Latitude = median(Stopover_Latitude, na.rm = TRUE),
-    Iberian_Longitude = median(Stopover_Longitude, na.rm = TRUE),
-    Iberian_Latitude = median(Stopover_Longitude, na.rm = TRUE),
-    Westmost_Longitude = median(Stopover_Longitude, na.rm = TRUE),
-    Westmost_Latitude = median(Stopover_Longitude, na.rm = TRUE),
-    Winter_Longitude = median(Stopover_Longitude, na.rm = TRUE),
-    Winter_Latitude = median(Stopover_Longitude, na.rm = TRUE)
+    Iberian_Longitude = median(Iberian_Longitude, na.rm = TRUE),
+    Iberian_Latitude = median(Iberian_Latitude, na.rm = TRUE),
+    Westmost_Longitude = median(Westmost_Longitude, na.rm = TRUE),
+    Westmost_Latitude = median(Westmost_Latitude, na.rm = TRUE),
+    Winter_Longitude = median(Winter_Longitude, na.rm = TRUE),
+    Winter_Latitude = median(Winter_Latitude, na.rm = TRUE)
   )
 gt(bird_migration_summary)
 gt(bird_migration_summary)
@@ -96,6 +96,34 @@ autumn_data <- combined_bird_piv |>
 ```
 ```{r}
 write_csv(spring_data, "output/birds_spring.csv")
-write_csv(autumn_data, "output/birds_spring.csv")
+write_csv(autumn_data, "output/birds_autumn.csv")
+```
+```{r}
+min_lon <- spring_data |>
+  pull(Longitude) |>
+  min()
+min_lat <- spring_data |>
+  pull(Latitude) |>
+  min()
+max_lon <- spring_data |>
+  pull(Longitude) |>
+  max()
+max_lat <- spring_data |>
+  pull(Latitude) |>
+  max()
+```
+```{r}
+library(ggplot2)
+ggplot(spring_data, aes(x=Longitude, y=Latitude, colour = Site, shape = Location_Type, 
+)) +
+  geom_point(size = 2.5) +
+  annotation_borders(linewidth=0.2) +
+  coord_quickmap(xlim = c(min_lon - 2, max_lon + 2), ylim = c(min_lat - 2, max_lat + 2)
+ ) +
+ ggtitle("Pied Flycatcher Spring Migration Routes") +
+  geom_path(aes(group = Site))
+  xlab("Longitude(°)") +
+  ylab("Latitude(°)") +
+  theme_minimal()
 ```
 
