@@ -28,6 +28,18 @@ locations_summary <- locations_grouped |>
 gt(locations_summary)
 ```
 ```{r}
+min_lon <- locations_summary |>
+  pull(Longitude) |>
+  min()
+min_lat <- locations_summary |>
+  pull(Latitude) |>
+  min()
+max_lon <- locations_summary |>
+  pull(Longitude) |>
+  max()
+max_lat <- locations_summary |>
+  pull(Latitude) |>
+  max()
 library(ggplot2)
 ggplot(locations_summary, aes(y = Latitude, x = Longitude, colour = Individual)) +
   geom_point() +
@@ -35,6 +47,10 @@ ggplot(locations_summary, aes(y = Latitude, x = Longitude, colour = Individual))
   coord_quickmap() +
   ggtitle("Something about lemurs") +
   xlab("Longitude(°)") +
-  ylab("Latitude(°)")
+  ylab("Latitude(°)") +
+geom_point(size = 2.5) +
+  annotation_borders(linewidth=0.2) +
+  coord_quickmap(xlim = c(min_lon - 1, max_lon + 1), ylim = c(min_lat - 1, max_lat + 1)
+ )
 ```
 
